@@ -1,3 +1,4 @@
+import * as bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -30,6 +31,7 @@ const data: Record<string, { title: string; author: string; year: number }[]> = 
 };
 
 async function main() {
+  const passwordHash = await bcrypt.hash('Password123!', 10);
   await prisma.book.deleteMany();
   await prisma.genre.deleteMany();
 
@@ -51,7 +53,12 @@ async function main() {
   await prisma.user.upsert({
     where: { email: 'librarian@example.com' },
     update: {},
-    create: { email: 'librarian@example.com', name: 'Head Librarian', role: 'LIBRARIAN' },
+    create: {
+  email: 'librarian@example.com',
+  name: 'Head Librarian',
+  role: 'LIBRARIAN',
+  passwordHash,
+},
   });
 
   console.log('Seeded 4 genres and 16 books');
