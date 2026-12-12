@@ -17,7 +17,7 @@ export default function ReadingListPage() {
     const token = localStorage.getItem('token');
 
     try {
-      const response = await fetch(`${API_URL}/loans`, {
+      const response = await fetch(`${API_URL}/borrow-requests`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

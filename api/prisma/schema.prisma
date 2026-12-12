@@ -36,3 +36,60 @@ model Book {
   genre         Genre    @relation(fields: [genreId], references: [id])
   createdAt     DateTime @default(now())
 }
+
+// Inside your existing model User, add:
+//   borrowRequests BorrowRequest[]
+//   bookings       Booking[]
+
+// Inside your existing model Book, add:
+//   borrowRequests BorrowRequest[]
+
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  BORROWED
+  RETURNED
+  REJECTED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model BorrowRequest {
+  id         Int          @id @default(autoincrement())
+  userId     Int
+  user       User         @relation(fields: [userId], references: [id])
+  bookId     Int?
+  book       Book?        @relation(fields: [bookId], references: [id])
+  bookIds    Int[]        @default([])
+  status     BorrowStatus @default(PENDING)
+  dueDate    DateTime?
+  returnDate DateTime?
+  fineAmount Float        @default(0)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+model Space {
+  id          Int       @id @default(autoincrement())
+  name        String
+  capacity    Int       @default(4)
+  description String?
+  bookings    Booking[]
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  user      User          @relation(fields: [userId], references: [id])
+  spaceId   Int
+  space     Space         @relation(fields: [spaceId], references: [id])
+  date      String
+  startTime String
+  endTime   String
+  status    BookingStatus @default(CONFIRMED)
+  createdAt DateTime      @default(now())
+}
